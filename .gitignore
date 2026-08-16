@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# development
+docs/
+CLAUDE.md
+
+# Virtual environments
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Assessment runtime data -- never commit
+# mirrors, evidence, raw scanner output or local databases.
+/data/
+*.sqlite3
+
+# Local secrets / editor / OS
+.env
+.envrc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local machine settings (not shared team config)
+.claude/settings.local.json
+
+# Leftover example config from manual CLI testing in the repo root, not a
+# tracked project file (see tests/fixtures/configs/ for real fixtures).
+/config.yaml

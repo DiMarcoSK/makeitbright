@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>makeitbright report - {{ report.assessment.id }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a1a; }
+    h1 { border-bottom: 2px solid #333; padding-bottom: 0.3rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid #ccc; padding-bottom: 0.2rem; }
+    h3 { margin-top: 1.2rem; }
+    table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.5rem; }
+    th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; vertical-align: top; }
+    th { background: #f0f0f0; }
+    .meta-table { width: auto; }
+    .meta-table td:first-child { font-weight: 600; width: 220px; }
+    .side-by-side { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .side-by-side > div { flex: 1 1 200px; }
+    .severity-critical { color: #b30000; font-weight: 600; }
+    .severity-high { color: #cc5500; font-weight: 600; }
+    .severity-medium { color: #b8860b; }
+    .severity-low { color: #556b2f; }
+    .severity-info { color: #555; }
+    .empty { color: #777; font-style: italic; }
+    code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>makeitbright Assessment Report</h1>
+  <p>Generated at {{ report.generated_at }}</p>
+
+  <h2>Assessment</h2>
+  <table class="meta-table">
+    <tr><td>ID</td><td>{{ report.assessment.id }}</td></tr>
+    <tr><td>Name</td><td>{{ report.assessment.name }}</td></tr>
+    <tr><td>Status</td><td>{{ report.assessment.status }}</td></tr>
+    <tr><td>Operator</td><td>{{ report.assessment.operator_label or "-" }}</td></tr>
+    <tr><td>Config hash</td><td><code>{{ report.assessment.config_hash }}</code></td></tr>
+    <tr><td>Started</td><td>{{ report.assessment.started_at or "-" }}</td></tr>
+    <tr><td>Completed</td><td>{{ report.assessment.completed_at or "-" }}</td></tr>
+  </table>
+
+  <h2>Scope</h2>
+  <table class="meta-table">
+    <tr><td>Mode</td><td>{{ report.scope.mode }}</td></tr>
+    <tr><td>Organizations</td><td>{{ report.scope.organizations | join(", ") if report.scope.organizations else "-" }}</td></tr>
+    <tr><td>Domains</td><td>{{ report.scope.domains | join(", ") if report.scope.domains else "-" }}</td></tr>
+    <tr><td>Usernames</td><td>{{ report.scope.usernames | join(", ") if report.scope.usernames else "-" }}</td></tr>
+    <tr><td>Repository allowlist</td><td>{{ report.scope.repository_allowlist | join(", ") if report.scope.repository_allowlist else "-" }}</td></tr>
+    <tr><td>Repository denylist</td><td>{{ report.scope.repository_denylist | join(", ") if report.scope.repository_denylist else "-" }}</td></tr>
+    <tr><td>Owner denylist</td><td>{{ report.scope.owner_denylist | join(", ") if report.scope.owner_denylist else "-" }}</td></tr>
+    <tr><td>Include forks</td><td>{{ report.scope.include_forks }}</td></tr>
+    <tr><td>Include archived</td><td>{{ report.scope.include_archived }}</td></tr>
+  </table>
+
+  <h2>Methodology</h2>
+  <table class="meta-table">
+    <tr><td>Scanners</td><td>{{ report.methodology.scanners | join(", ") }}</td></tr>
+    <tr><td>Total search results</td><td>{{ report.methodology.total_search_results }}</td></tr>
+  </table>
+
+  <h3>Search query status</h3>
+  {% if report.methodology.search_query_status_counts %}
+  <table>
+    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for status, count in report.methodology.search_query_status_counts.items() %}
+      <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No search queries recorded.</p>
+  {% endif %}
+
+  <h3>Scanner run status</h3>
+  {% if report.methodology.scanner_run_status_counts %}
+  <table>
+    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for status, count in report.methodology.scanner_run_status_counts.items() %}
+      <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No scanner runs recorded.</p>
+  {% endif %}
+
+  {% if report.methodology.queries %}
+  <h3>Queries</h3>
+  <table>
+    <thead><tr><th>Query ID</th><th>Status</th><th>Results</th><th>Total</th><th>Incomplete</th></tr></thead>
+    <tbody>
+    {% for q in report.methodology.queries %}
+      <tr>
+        <td>{{ q.query_id }}</td>
+        <td>{{ q.status }}</td>
+        <td>{{ q.result_count }}</td>
+        <td>{{ q.total_count }}</td>
+        <td>{{ q.incomplete_results }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>Collection Limitations</h2>
+  {% if report.collection_limitations %}
+  <p><strong>Some search queries did not return complete results -- findings below may undercount real exposure.</strong></p>
+  <table>
+    <thead><tr><th>Query ID</th><th>Expanded query</th><th>Collected</th><th>Total available</th></tr></thead>
+    <tbody>
+    {% for q in report.collection_limitations %}
+      <tr>
+        <td>{{ q.query_id }}</td>
+        <td>{{ q.expanded_query or "(redacted)" }}</td>
+        <td>{{ q.result_count }}</td>
+        <td>{{ q.total_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">None -- all search queries completed fully.</p>
+  {% endif %}
+
+  <h2>Repositories</h2>
+  <table class="meta-table">
+    <tr><td>Unique repositories</td><td>{{ report.repositories.unique_repositories }}</td></tr>
+  </table>
+  {% if report.repositories.acquisition_status_counts %}
+  <table>
+    <thead><tr><th>Acquisition status</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for status, count in report.repositories.acquisition_status_counts.items() %}
+      <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>Findings Summary</h2>
+  <table class="meta-table">
+    <tr><td>Total findings</td><td>{{ report.findings_summary.total }}</td></tr>
+  </table>
+  <div class="side-by-side">
+    <div>
+      <h3>By severity</h3>
+      <table>
+        <thead><tr><th>Severity</th><th>Count</th></tr></thead>
+        <tbody>
+        {% for severity, count in report.findings_summary.by_severity.items() %}
+          <tr><td class="severity-{{ severity }}">{{ severity }}</td><td>{{ count }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>By relationship</h3>
+      <table>
+        <thead><tr><th>Relationship</th><th>Count</th></tr></thead>
+        <tbody>
+        {% for relationship, count in report.findings_summary.by_relationship.items() %}
+          <tr><td>{{ relationship }}</td><td>{{ count }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>By status</h3>
+      <table>
+        <thead><tr><th>Status</th><th>Count</th></tr></thead>
+        <tbody>
+        {% for status, count in report.findings_summary.by_status.items() %}
+          <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Findings</h2>
+  {% if report.findings %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Repository</th><th>File</th><th>Rule</th><th>Severity</th>
+        <th>Relationship</th><th>Status</th><th>Validation</th><th>Redacted match</th>
+        <th>Author</th><th>First seen</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for f in report.findings %}
+      <tr>
+        <td>{{ f.id }}</td>
+        <td><a href="{{ f.repository_url }}">{{ f.repository_full_name }}</a></td>
+        <td>{{ f.file_path }}{% if f.line_start %}:{{ f.line_start }}{% if f.line_end and f.line_end != f.line_start %}-{{ f.line_end }}{% endif %}{% endif %}</td>
+        <td>{{ f.rule_id }}{% if f.rule_name %} ({{ f.rule_name }}){% endif %}</td>
+        <td class="severity-{{ f.severity }}">{{ f.severity }}</td>
+        <td>{{ f.relationship }}</td>
+        <td>{{ f.status }}</td>
+        <td>{{ f.validation_status }}</td>
+        <td><code>{{ f.redacted_match }}</code></td>
+        <td>{{ f.author_name or "-" }}{% if f.author_email_domain %} (@{{ f.author_email_domain }}){% endif %}</td>
+        <td>{{ f.first_seen_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No findings.</p>
+  {% endif %}
+
+  <h2>Evidence</h2>
+  {% if report.evidence %}
+  <table>
+    <thead><tr><th>Evidence ID</th><th>Finding ID</th><th>Repository</th><th>Commit</th></tr></thead>
+    <tbody>
+    {% for e in report.evidence %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.finding_id }}</td>
+        <td>{{ e.repository_full_name }}</td>
+        <td><a href="{{ e.commit_url }}">{{ e.commit_url }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No evidence generated.</p>
+  {% endif %}
+</body>
+</html>

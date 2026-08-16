@@ -1,0 +1,142 @@
+# makeitbright Assessment Report
+
+Generated at: {{ report.generated_at }}
+
+## Assessment
+
+- **ID:** {{ report.assessment.id }}
+- **Name:** {{ report.assessment.name }}
+- **Status:** {{ report.assessment.status }}
+- **Operator:** {{ report.assessment.operator_label or "-" }}
+- **Config hash:** `{{ report.assessment.config_hash }}`
+- **Started:** {{ report.assessment.started_at or "-" }}
+- **Completed:** {{ report.assessment.completed_at or "-" }}
+
+## Scope
+
+- **Mode:** {{ report.scope.mode }}
+- **Organizations:** {{ report.scope.organizations | join(", ") if report.scope.organizations else "-" }}
+- **Domains:** {{ report.scope.domains | join(", ") if report.scope.domains else "-" }}
+- **Usernames:** {{ report.scope.usernames | join(", ") if report.scope.usernames else "-" }}
+- **Repository allowlist:** {{ report.scope.repository_allowlist | join(", ") if report.scope.repository_allowlist else "-" }}
+- **Repository denylist:** {{ report.scope.repository_denylist | join(", ") if report.scope.repository_denylist else "-" }}
+- **Owner denylist:** {{ report.scope.owner_denylist | join(", ") if report.scope.owner_denylist else "-" }}
+- **Include forks:** {{ report.scope.include_forks }}
+- **Include archived:** {{ report.scope.include_archived }}
+
+## Methodology
+
+- **Scanners:** {{ report.methodology.scanners | join(", ") }}
+- **Total search results:** {{ report.methodology.total_search_results }}
+
+### Search query status
+
+{% if report.methodology.search_query_status_counts %}
+| Status | Count |
+|---|---|
+{% for status, count in report.methodology.search_query_status_counts.items() %}
+| {{ status }} | {{ count }} |
+{% endfor %}
+{% else %}
+No search queries recorded.
+{% endif %}
+
+### Scanner run status
+
+{% if report.methodology.scanner_run_status_counts %}
+| Status | Count |
+|---|---|
+{% for status, count in report.methodology.scanner_run_status_counts.items() %}
+| {{ status }} | {{ count }} |
+{% endfor %}
+{% else %}
+No scanner runs recorded.
+{% endif %}
+{% if report.methodology.queries %}
+
+### Queries
+
+| Query ID | Status | Results | Total | Incomplete |
+|---|---|---|---|---|
+{% for q in report.methodology.queries %}
+| {{ q.query_id }} | {{ q.status }} | {{ q.result_count }} | {{ q.total_count }} | {{ q.incomplete_results }} |
+{% endfor %}
+{% endif %}
+
+## Collection Limitations
+
+{% if report.collection_limitations %}
+**Some search queries did not return complete results — findings below may undercount real exposure.**
+
+| Query ID | Expanded query | Collected | Total available |
+|---|---|---|---|
+{% for q in report.collection_limitations %}
+| {{ q.query_id }} | {{ q.expanded_query or "(redacted)" }} | {{ q.result_count }} | {{ q.total_count }} |
+{% endfor %}
+{% else %}
+None — all search queries completed fully.
+{% endif %}
+
+## Repositories
+
+- **Unique repositories:** {{ report.repositories.unique_repositories }}
+
+{% if report.repositories.acquisition_status_counts %}
+| Acquisition status | Count |
+|---|---|
+{% for status, count in report.repositories.acquisition_status_counts.items() %}
+| {{ status }} | {{ count }} |
+{% endfor %}
+{% endif %}
+
+## Findings Summary
+
+- **Total findings:** {{ report.findings_summary.total }}
+
+### By severity
+
+| Severity | Count |
+|---|---|
+{% for severity, count in report.findings_summary.by_severity.items() %}
+| {{ severity }} | {{ count }} |
+{% endfor %}
+
+### By relationship
+
+| Relationship | Count |
+|---|---|
+{% for relationship, count in report.findings_summary.by_relationship.items() %}
+| {{ relationship }} | {{ count }} |
+{% endfor %}
+
+### By status
+
+| Status | Count |
+|---|---|
+{% for status, count in report.findings_summary.by_status.items() %}
+| {{ status }} | {{ count }} |
+{% endfor %}
+
+## Findings
+
+{% if report.findings %}
+| ID | Repository | File | Rule | Severity | Relationship | Status | Validation | Redacted match | Author | First seen |
+|---|---|---|---|---|---|---|---|---|---|---|
+{% for f in report.findings %}
+| {{ f.id }} | {{ f.repository_full_name }} | {{ f.file_path }}{% if f.line_start %}:{{ f.line_start }}{% if f.line_end and f.line_end != f.line_start %}-{{ f.line_end }}{% endif %}{% endif %} | {{ f.rule_id }} | {{ f.severity }} | {{ f.relationship }} | {{ f.status }} | {{ f.validation_status }} | `{{ f.redacted_match }}` | {{ f.author_name or "-" }}{% if f.author_email_domain %} (@{{ f.author_email_domain }}){% endif %} | {{ f.first_seen_at }} |
+{% endfor %}
+{% else %}
+No findings.
+{% endif %}
+
+## Evidence
+
+{% if report.evidence %}
+| Evidence ID | Finding ID | Repository | Commit |
+|---|---|---|---|
+{% for e in report.evidence %}
+| {{ e.id }} | {{ e.finding_id }} | {{ e.repository_full_name }} | {{ e.commit_url }} |
+{% endfor %}
+{% else %}
+No evidence generated.
+{% endif %}
